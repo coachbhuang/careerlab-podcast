@@ -1,0 +1,19 @@
+name: check
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+jobs:
+  pages:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Required pages and YouTube API policy text
+        run: |
+          set -e
+          for f in index.html privacy.html terms.html; do test -s "$f"; done
+          grep -q 'privacy.html' index.html && grep -q 'terms.html' index.html
+          grep -q 'youtube.com/t/terms' privacy.html && grep -q 'youtube.com/t/terms' terms.html
+          grep -q 'policies.google.com/privacy' privacy.html
+          grep -q 'security.google.com/settings/security/permissions' privacy.html
+          grep -q 'YouTube API Services' index.html
